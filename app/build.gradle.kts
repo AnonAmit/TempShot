@@ -41,7 +41,7 @@ android {
         }
     }
     sourceSets {
-        getByName("test").assets.srcDir("schemas")
+        getByName("test").resources.srcDir("schemas")
         getByName("androidTest").assets.srcDir("schemas")
     }
 }

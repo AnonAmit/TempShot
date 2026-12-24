@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Transaction
+import androidx.room.OnConflictStrategy
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -42,6 +44,22 @@ interface ScreenshotDao {
 
     @Query("DELETE FROM screenshots WHERE id = :id AND state = 'IMPORTING'")
     suspend fun abandonUncommitted(id: String): Int
+
+    @Query("SELECT * FROM cleanup_totals WHERE id = 1")
+    fun totals(): Flow<CleanupTotals?>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun ensureTotals(initial: CleanupTotals)
+
+    @Query("UPDATE cleanup_totals SET count = count + 1, bytes = bytes + :bytes, lastUtc = :utc WHERE id = 1")
+    suspend fun incrementTotals(bytes: Long, utc: Long): Int
+
+    @Transaction
+    suspend fun recordExpiry(id: String, bytes: Long, utc: Long) {
+        check(finishExpiry(id) == 1)
+        ensureTotals(CleanupTotals())
+        check(incrementTotals(bytes, utc) == 1)
+    }
 
     @Query("SELECT * FROM screenshots WHERE type = 'TEMPORARY' AND state IN ('READY','MISSING','EXPIRING')")
     suspend fun temporary(): List<Screenshot>
