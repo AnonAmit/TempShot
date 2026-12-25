@@ -22,6 +22,13 @@ dependencyResolutionManagement {
                 includeGroup("com.google.testing.platform")
             }
         }
+        // Avoid shared runner download quotas on large Robolectric runtime jars.
+        if (System.getenv("TEMPSHOT_TEST_REPOSITORY") != null) {
+            maven {
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+                content { includeGroup("org.robolectric") }
+            }
+        }
         mavenCentral()
     }
 }

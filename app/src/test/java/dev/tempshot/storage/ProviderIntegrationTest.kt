@@ -93,6 +93,10 @@ class ProviderIntegrationTest {
         val file = folder.newFile().apply { writeText("fixture") }
         val output = folder.newFile()
         val provider = Provider(output)
+        provider.attachInfo(context, android.content.pm.ProviderInfo().apply {
+            authority = "media"
+            exported = true
+        })
         ShadowContentResolver.registerProviderInternal("media", provider)
         val shot = Screenshot("id", "receipt.png", "id.png", "id.jpg", 0, StorageType.TEMPORARY,
             Expiration(1, 1, 1), file.length(), 3, "image/png", 20, 20, "hash", Origin.SHARE,

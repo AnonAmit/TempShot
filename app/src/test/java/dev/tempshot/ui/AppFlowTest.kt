@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Looper
-import androidx.compose.ui.graphics.asAndroidBitmap
+import android.graphics.Canvas
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -45,7 +45,14 @@ class AppFlowTest {
     private fun capture(name: String) {
         val out = File("build/reports/screenshots/$name.png")
         out.parentFile?.mkdirs()
-        val image = ui.onRoot().captureToImage().asAndroidBitmap()
+        // Draw the real decor view on Robolectric's native canvas. PixelCopy's
+        // forced redraw waits on a compositor that a JVM test does not have.
+        val image = ui.runOnIdle {
+            val decor = ui.activity.window.decorView
+            Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888).also {
+                decor.draw(Canvas(it))
+            }
+        }
         out.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 

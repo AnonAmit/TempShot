@@ -9,6 +9,9 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TEMPSHOT_TEST_REPOSITORY: https://maven-central.storage-download.googleapis.com/maven2
+
 permissions:
   contents: read
 
@@ -50,15 +53,30 @@ jobs:
       - name: Install platform and AOSP test image
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};default;x86_64"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test -k "system-images;android-${{ matrix.api }};default;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test --device pixel -k "system-images;android-${{ matrix.api }};default;x86_64"
       - name: Start disposable emulator
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          if [ ! -f "$ANDROID_AVD_HOME/test.ini" ]; then
+            source_ini=$(find "$HOME/.android" "$HOME/.config" -name test.ini -path "*/avd/test.ini" -print -quit 2>/dev/null || true)
+            if [ -n "$source_ini" ]; then cp "$source_ini" "$ANDROID_AVD_HOME/test.ini"; fi
+          fi
+          emulator -list-avds | grep -x test
           adb start-server
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
           "$ANDROID_HOME/emulator/emulator" @test -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 300 adb wait-for-device
+          pid=$!
+          trap 'tail -100 "$RUNNER_TEMP/emulator.log"' ERR
+          for attempt in {1..100}; do
+            kill -0 "$pid"
+            if adb devices | grep -q 'emulator-'; then break; fi
+            sleep 2
+          done
+          timeout 120 adb wait-for-device
           timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
           adb shell input keyevent 82
       - name: Run platform integration tests

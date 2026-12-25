@@ -28,9 +28,12 @@ class CleanupWorkerTest {
 
     @Before fun setupScheduler() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        // DataStore's process singleton outlives individual Robolectric activities.
+        runBlocking { services.settings.edit { dev.tempshot.preferences.Settings() } }
     }
 
     @After fun closeScheduler() {
+        runBlocking { services.settings.edit { dev.tempshot.preferences.Settings() } }
         WorkManagerTestInitHelper.closeWorkDatabase()
         services.database.close()
     }
