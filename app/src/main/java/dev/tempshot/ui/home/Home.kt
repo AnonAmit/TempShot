@@ -105,8 +105,8 @@ private fun LibraryHero(count: Int, bytes: Long, onImport: () -> Unit) {
         Column(Modifier.padding(18.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val showArt = maxWidth >= 240.dp && LocalDensity.current.fontScale <= 1.4f
-                if (showArt) SnapshotArt(Modifier.align(Alignment.CenterEnd).widthIn(max = 168.dp)
-                    .fillMaxWidth(0.48f).aspectRatio(164 / 136f))
+                if (showArt) SnapshotArt(Modifier.align(Alignment.CenterEnd).width(minOf(168.dp, maxWidth * 0.45f))
+                    .aspectRatio(164 / 136f))
                 Column(
                     Modifier.align(Alignment.CenterStart).fillMaxWidth(if (showArt) 0.57f else 1f)
                         .padding(start = 3.dp, top = 4.dp, bottom = 4.dp)

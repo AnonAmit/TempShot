@@ -53,6 +53,8 @@ jobs:
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test -k "system-images;android-${{ matrix.api }};default;x86_64"
       - name: Start disposable emulator
         run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          adb start-server
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
           "$ANDROID_HOME/emulator/emulator" @test -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &

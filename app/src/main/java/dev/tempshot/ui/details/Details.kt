@@ -86,10 +86,10 @@ fun DetailsScreen(shot: Screenshot, now: Moment, back: () -> Unit, action: (Acti
                         LabelButton("Save permanently", R.drawable.ic_bookmark, { action(Action.PROMOTE) }, Modifier.fillMaxWidth())
                         Spacer(Modifier.height(8.dp))
                         LabelButton("Change expiration", R.drawable.ic_timer, { action(Action.RESCHEDULE) },
-                            Modifier.fillMaxWidth(), buttonColors = ButtonDefaults.tonalButtonColors())
+                            Modifier.fillMaxWidth(), buttonColors = ButtonDefaults.filledTonalButtonColors())
                     } else {
                         LabelButton("Make temporary", R.drawable.ic_timer, { action(Action.RESCHEDULE) },
-                            Modifier.fillMaxWidth(), buttonColors = ButtonDefaults.tonalButtonColors())
+                            Modifier.fillMaxWidth(), buttonColors = ButtonDefaults.filledTonalButtonColors())
                     }
                 }
                 item {
