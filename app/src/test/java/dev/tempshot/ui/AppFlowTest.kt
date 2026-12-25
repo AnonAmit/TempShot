@@ -9,6 +9,8 @@ import android.graphics.Canvas
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
 import dev.tempshot.MainActivity
 import dev.tempshot.TempShotApp
 import dev.tempshot.core.StorageType
@@ -18,6 +20,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -31,7 +34,22 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w412dp-h892dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppFlowTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    // Robolectric does not run AndroidX Startup before the Compose activity rule.
+    @get:Rule(order = 0)
+    val scheduler = object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<TempShotApp>()
+            WorkManagerTestInitHelper.initializeTestWorkManager(app)
+            runBlocking { app.services.settings.edit { dev.tempshot.preferences.Settings() } }
+        }
+
+        override fun after() {
+            val app = ApplicationProvider.getApplicationContext<TempShotApp>()
+            runBlocking { app.services.settings.edit { dev.tempshot.preferences.Settings() } }
+            WorkManagerTestInitHelper.closeWorkDatabase()
+        }
+    }
+    @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val services get() = (ui.activity.application as TempShotApp).services
 
     private fun awaitText(label: String) {
@@ -43,6 +61,8 @@ class AppFlowTest {
     }
 
     private fun capture(name: String) {
+        ui.onNodeWithText("Couldn’t finish the storage check", substring = true).assertDoesNotExist()
+        ui.onNodeWithText("Couldn’t schedule cleanup", substring = true).assertDoesNotExist()
         val out = File("build/reports/screenshots/$name.png")
         out.parentFile?.mkdirs()
         // Draw the real decor view on Robolectric's native canvas. PixelCopy's

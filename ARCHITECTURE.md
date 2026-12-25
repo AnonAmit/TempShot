@@ -1,6 +1,6 @@
 # TempShot architecture
 
-The application has one Gradle module. Its AndroidX dependencies are pinned in the version catalog. Packages separate platform contracts, persistence, domain rules, scheduling and UI. `TempShotApp.Services` is an application-scoped composition root shared by the activity and worker. The app uses one process and one repository writer.
+The application has one Gradle module. Its AndroidX dependencies are pinned in the version catalog. Packages separate platform contracts, persistence, domain rules, scheduling and UI. `Services`, initialized by `TempShotApp`, is an application-scoped composition root shared by the activity and worker. The app uses one process and one repository writer.
 
 ## Request flow
 

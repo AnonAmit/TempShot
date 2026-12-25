@@ -10,7 +10,7 @@ adb devices -l
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-The first command includes Kotlin/JUnit, real files, Robolectric, Room, native Android image codecs, WorkManager and Compose. The connected suite exercises MediaStore, FileProvider, intent resolution and permissions on Android. JVM tests use a controlled content provider for error injection. Picker contract tests check the request and selected URI handling. They cannot validate every OEM’s interactive picker or screenshot preview.
+The first command includes Kotlin/JUnit, real files, Robolectric, Room, native Android image codecs, WorkManager and Compose. The connected suite opens the app, delivers an Android share intent, saves through Compose and verifies the scheduled WorkManager deadline. It also exercises MediaStore, FileProvider, intent resolution and permissions on Android. JVM tests use a controlled content provider for error injection. Picker contract tests check the request and selected URI handling. They cannot validate every OEM’s interactive picker or screenshot preview.
 
 Find local results in `app/build/reports/tests/testDebugUnitTest/index.html`, rendered Compose test images in `app/build/reports/screenshots/`, device results in `app/build/reports/androidTests/connected/` and static checks in `app/build/reports/lint-results-debug.html`.
 
