@@ -74,8 +74,12 @@ class MainActivity : ComponentActivity() {
         if (incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (incoming.action == Intent.ACTION_SEND || incoming.action == Intent.ACTION_SEND_MULTIPLE) {
             model.receive(incoming)
-            // Do not parse the same incoming stream on recreation or a later launcher visit.
-            setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
+            // Drop the stream on a cold start. onNewIntent doesn't replace getIntent(),
+            // so a warm share must preserve the original launcher task and categories.
+            if (incoming === intent) {
+                setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER))
+            }
         }
     }
 
