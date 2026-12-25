@@ -2,6 +2,9 @@ package dev.tempshot.cleanup
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
+import androidx.work.testing.WorkManagerTestInitHelper
+import org.junit.Before
+import org.junit.After
 import androidx.work.testing.TestListenableWorkerBuilder
 import dev.tempshot.TempShotApp
 import dev.tempshot.core.*
@@ -22,6 +25,15 @@ class CleanupWorkerTest {
     private val app get() = ApplicationProvider.getApplicationContext<TempShotApp>()
     private val services get() = app.services
     private val dao get() = services.database.shots()
+
+    @Before fun setupScheduler() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    }
+
+    @After fun closeScheduler() {
+        WorkManagerTestInitHelper.closeWorkDatabase()
+        services.database.close()
+    }
 
     private suspend fun seed(
         type: StorageType, state: FileState = FileState.READY, missing: Boolean = false
